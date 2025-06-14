@@ -1,6 +1,6 @@
 require("dotenv").config();
 const express = require("express");
-const { MongoClient, ServerApiVersion } = require("mongodb");
+const { MongoClient, ServerApiVersion, ObjectId } = require("mongodb");
 const cors = require("cors");
 const app = express();
 const port = process.env.PORT || 3000;
@@ -26,6 +26,16 @@ async function run() {
     await client.connect();
 
     const artifactsCollection = client.db("artifactsDB").collection("artifact");
+
+    // -----create artifact---------
+    app.post("/artifact", async (req, res) => {
+      const newArtifact = req.body;
+      console.log(newArtifact);
+      const result = await artifactsCollection.insertOne(newArtifact);
+      res.send(result);
+    });
+
+    
 
     // Send a ping to confirm a successful connection
     await client.db("admin").command({ ping: 1 });
