@@ -41,7 +41,29 @@ async function run() {
       res.send(result);
     });
 
-    
+    // ---------get data for artifact detail by id--------
+    app.get("/artifact/:id", async (req, res) => {
+      const id = req.params.id;
+      const query = { _id: new ObjectId(id) };
+      const result = await artifactsCollection.findOne(query);
+      res.send(result);
+    });
+
+    // ----like ------
+    // app.patch("/artifact/:id/like", async (req, res) => {
+    //   const { id } = req.params;
+    //   const { userEmail } = req.body;
+
+    //   const query = { _id: new ObjectId(id), likedBy: { $ne: userEmail } };
+
+    //   const updateDoc = {
+    //     $push: { likedBy: userEmail },
+    //     $inc: { likes: 1 },
+    //   };
+
+    //   const result = await artifactsCollection.updateOne(query, updateDoc);
+    //   res.send(result);
+    // });
 
     // Send a ping to confirm a successful connection
     await client.db("admin").command({ ping: 1 });
