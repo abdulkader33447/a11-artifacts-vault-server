@@ -6,8 +6,8 @@ const app = express();
 const port = process.env.PORT || 3000;
 
 // middleware
-app.use(cors());
 app.use(express.json());
+app.use(cors());
 
 const uri = `mongodb+srv://${process.env.DB_USER}:${process.env.DB_PASS}@cluster0.im0knfe.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0`;
 
@@ -32,6 +32,12 @@ async function run() {
       const newArtifact = req.body;
       console.log(newArtifact);
       const result = await artifactsCollection.insertOne(newArtifact);
+      res.send(result);
+    });
+
+    // --------get all data for all artifacts-------------
+    app.get("/artifact", async (req, res) => {
+      const result = await artifactsCollection.find().toArray();
       res.send(result);
     });
 
