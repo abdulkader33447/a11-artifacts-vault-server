@@ -82,21 +82,28 @@ async function run() {
       res.send(result);
     });
 
-    // ----like ------
-    // app.patch("/artifact/:id/like", async (req, res) => {
-    //   const { id } = req.params;
-    //   const { userEmail } = req.body;
+    // ----handle like toggle------
+    app.patch("/artifact/:artifactId", async (req, res) => {
+      const  id  = req.params.artifactId;
+      const  email  = req.body.email;
+      const filter = {_id:new ObjectId(id)}
+      const artifact = await artifactsCollection.findOne(filter);
 
-    //   const query = { _id: new ObjectId(id), likedBy: { $ne: userEmail } };
-
-    //   const updateDoc = {
-    //     $push: { likedBy: userEmail },
-    //     $inc: { likes: 1 },
-    //   };
-
-    //   const result = await artifactsCollection.updateOne(query, updateDoc);
-    //   res.send(result);
-    // });
+      // check the user has already liked the artifact or not
+      const alreadyLiked= artifact?.likedBy.includes(email)
+      const updateDoc=alreadyLiked?{
+        $pull:{ //----dislike artifact (pop email from likedBy array)
+          likedBy:email
+        }
+      }:{
+        $addToSet:{  //----like artifact (posh email in likedBy array)
+          likedBy:email
+        }
+      }
+      const result = await artifactsCollection.updateOne(filter,updateDoc)
+      res.send({liked: !alreadyLiked})
+     
+    });
 
     // Send a ping to confirm a successful connection
     await client.db("admin").command({ ping: 1 });
