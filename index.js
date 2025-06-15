@@ -57,7 +57,7 @@ async function run() {
       res.send(result);
     });
 
-    // ------update date-----
+    // ------updateOne date-----
     app.put("/artifact/:id", async (req, res) => {
       const id = req.params.id;
       const filter = { _id: new ObjectId(id) };
@@ -71,6 +71,14 @@ async function run() {
         updateDoc,
         option
       );
+      res.send(result);
+    });
+
+    // -----delete artifact------
+    app.delete("/artifact/:id", async (req, res) => {
+      const id = req.params.id;
+      const query = { _id: new ObjectId(id) };
+      const result = await artifactsCollection.deleteOne(query);
       res.send(result);
     });
 
