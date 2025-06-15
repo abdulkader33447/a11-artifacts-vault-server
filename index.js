@@ -49,6 +49,14 @@ async function run() {
       res.send(result);
     });
 
+    // -------get data based on logged in user for my artifacts------
+    app.get("/myArtifacts", async (req, res) => {
+      const userEmail = req.query.email;
+      const query = { adderEmail: userEmail };
+      const result = await artifactsCollection.find(query).toArray();
+      res.send(result);
+    });
+
     // ----like ------
     // app.patch("/artifact/:id/like", async (req, res) => {
     //   const { id } = req.params;
