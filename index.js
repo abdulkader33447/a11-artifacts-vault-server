@@ -57,6 +57,23 @@ async function run() {
       res.send(result);
     });
 
+    // ------update date-----
+    app.put("/artifact/:id", async (req, res) => {
+      const id = req.params.id;
+      const filter = { _id: new ObjectId(id) };
+      const option = { upsert: true };
+      const updateArtifact = req.body;
+      const updateDoc = {
+        $set: updateArtifact,
+      };
+      const result = await artifactsCollection.updateOne(
+        filter,
+        updateDoc,
+        option
+      );
+      res.send(result);
+    });
+
     // ----like ------
     // app.patch("/artifact/:id/like", async (req, res) => {
     //   const { id } = req.params;
