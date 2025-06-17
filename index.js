@@ -108,6 +108,19 @@ async function run() {
       res.send({ liked: !alreadyLiked });
     });
 
+    // -------Get all liked artifacts by user email---------
+    app.get("/likedArtifacts/:email", async (req, res) => {
+      const email = req.params.email;
+      try {
+        const likedArtifacts = await artifactsCollection
+          .find({ likedBy: email })
+          .toArray();
+        res.send(likedArtifacts);
+      } catch (error) {
+        res.status(500).send({ error: "Find to fetch liked artifacts" });
+      }
+    });
+
     
 
     // Send a ping to confirm a successful connection
