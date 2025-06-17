@@ -1,9 +1,10 @@
 require("dotenv").config();
 const express = require("express");
-const { MongoClient, ServerApiVersion, ObjectId } = require("mongodb");
 const cors = require("cors");
 const app = express();
+// const jwt = require("jsonwebtoken")
 const port = process.env.PORT || 3000;
+const { MongoClient, ServerApiVersion, ObjectId } = require("mongodb");
 
 // middleware
 app.use(express.json());
@@ -26,6 +27,13 @@ async function run() {
     await client.connect();
 
     const artifactsCollection = client.db("artifactsDB").collection("artifact");
+
+    // jwt token api
+    // app.get("/jwt",async(req,res)=>{
+    //   const {email}=req.body;
+
+    //   const token = jwt.sign()
+    // })
 
     // -----create artifact---------
     app.post("/artifact", async (req, res) => {
@@ -121,7 +129,26 @@ async function run() {
       }
     });
 
-    
+    // -----get data based on like count------
+    app.get("/featuredArtifacts", async (req, res) => {
+      try {
+        const result = await artifactsCollection
+          .aggregate([
+            {
+              $addFields: {
+                likeCount: { $size: { $ifNull: ["$likedBy", []] } },
+              },
+            },
+            { $sort: { likeCount: -1 } },
+            { $limit: 6 },
+          ])
+          .toArray();
+        res.send(result);
+      } catch (error) {
+        console.error("Error fetching featured artifacts:", error);
+        res.status(500).send({ error: "Failed to fetch featured artifacts" });
+      }
+    });
 
     // Send a ping to confirm a successful connection
     await client.db("admin").command({ ping: 1 });
